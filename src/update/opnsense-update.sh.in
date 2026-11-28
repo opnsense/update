@@ -457,8 +457,20 @@ done
 shift $((OPTIND - 1))
 
 if [ -n "${*}" ]; then
-	echo "Usage: man ${0##*/}" >&2
-	exit 1
+	ARG=
+	[ -n "${DO_VERSION}" ] && ARG=${1}
+	case ${ARG} in
+	b*)
+		DO_VERSION="-vb"
+		;;
+	k*)
+		DO_VERSION="-vk"
+		;;
+	*)
+		echo "Usage: man ${0##*/}" >&2
+		exit 1
+		;;
+	esac
 fi
 
 if [ -n "${DO_VERBOSE}" ]; then
@@ -496,7 +508,13 @@ elif [ -n "${DO_RELEASE}" ]; then
 fi
 
 if [ -n "${DO_VERSION}" ]; then
-	if [ -n "${DO_BASE}" ]; then
+	# XXX workaround for -vb being taken on the command line
+	if [ "${DO_VERSION}" = "-vb" ]; then
+		echo ${RELEASE_BASE}
+	# XXX workaround for -vk being taken on the command line
+	elif [ "${DO_VERSION}" = "-vk" ]; then
+		echo ${RELEASE_KERNEL}
+	elif [ -n "${DO_BASE}" ]; then
 		echo ${INSTALLED_BASE}
 	elif [ -n "${DO_KERNEL}" ]; then
 		echo ${INSTALLED_KERNEL}
