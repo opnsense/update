@@ -43,7 +43,15 @@ KERNELDIR="/boot/kernel"
 TEE="/usr/bin/tee -a"
 PRODUCT="OPNsense"
 PKG="pkg-static"
-RELEASE="%%RELEASE%%"
+
+# static replacements during build time
+RELEASE_DEFAULT="%%RELEASE%%"
+RELEASE_KERNEL="%%KERNEL%%"
+RELEASE_BASE="%%BASE%%"
+
+# fill release information when not provided
+RELEASE_KERNEL=${RELEASE_KERNEL:-${RELEASE_DEFAULT}}
+RELEASE_BASE=${RELEASE_BASE:-${RELEASE_DEFAULT}}
 
 # package repo files provided via core
 ORIGIN_AUX="${REPOSDIR}/${PRODUCT}-aux.conf"
@@ -461,19 +469,26 @@ if [ "${DO_FLUSH}" ]; then
 	flush_temporary
 fi
 
+set_release()
+{
+	RELEASE_DEFAULT=${1}
+	RELEASE_KERNEL=${1}
+	RELEASE_BASE=${1}
+}
+
 if [ "${DO_RELEASE}" = "-R" ]; then
 	read_config UPGRADE_RELEASE
 	if [ -n "${CFG_UPGRADE_RELEASE}" ]; then
-		RELEASE=${CFG_UPGRADE_RELEASE}
+		set_release "${CFG_UPGRADE_RELEASE}"
 		read_config UPGRADE_HINT
 		if [ -n "${CFG_UPGRADE_HINT}" ]; then
 			DO_ABI="-a ${CFG_UPGRADE_HINT}"
 		fi
 	else
-		RELEASE=unknown
+		set_release unknown
 	fi
 elif [ -n "${DO_RELEASE}" ]; then
-	RELEASE=${DO_RELEASE#"-r "}
+	set_release "${DO_RELEASE#-r }"
 fi
 
 if [ -n "${DO_VERSION}" ]; then
@@ -484,7 +499,7 @@ if [ -n "${DO_VERSION}" ]; then
 	elif [ -n "${DO_PKGS}" ]; then
 		echo ${INSTALLED_PKGS}
 	elif [ "${DO_RELEASE}" != "-R" -o -n "${CFG_UPGRADE_RELEASE}" ]; then
-		echo ${RELEASE}
+		echo ${RELEASE_DEFAULT}
 	fi
 	exit 0
 fi
@@ -708,7 +723,7 @@ if [ -z "${DO_FORCE}${DO_SIZE}" ]; then
 fi
 
 if [ -n "${DO_CHECK}" ]; then
-	if [ "${DO_RELEASE}" = "-R" -a "${RELEASE}" = "unknown" ]; then
+	if [ "${DO_RELEASE}" = "-R" -a "${RELEASE_DEFAULT}" = "unknown" ]; then
 		# always error if we selected unknown release
 		exit 1
 	fi
@@ -733,17 +748,17 @@ if [ -n "${DO_CHECK}" ]; then
 		fi
 	fi
 	if [ -n "${DO_KERNEL}" ]; then
-		if [ "${RELEASE}" != "${INSTALLED_KERNEL}" ]; then
+		if [ "${RELEASE_KERNEL}" != "${INSTALLED_KERNEL}" ]; then
 			exit 0
 		fi
 	fi
 	if [ -n "${DO_BASE}" ]; then
-		if [ "${RELEASE}" != "${INSTALLED_BASE}" ]; then
+		if [ "${RELEASE_BASE}" != "${INSTALLED_BASE}" ]; then
 			exit 0
 		fi
 	fi
 	if [ -n "${DO_PKGS}" -a -n "${DO_UPGRADE}" ]; then
-		if [ "${RELEASE}" != "${INSTALLED_PKGS}" ]; then
+		if [ "${RELEASE_DEFAULT}" != "${INSTALLED_PKGS}" ]; then
 			exit 0
 		fi
 	fi
@@ -757,7 +772,8 @@ if [ "${DO_KERNEL}" = "-K" ]; then
 		exit 1
 	fi
 
-	RELEASE=$(cat "${PENDING_KERNEL}")
+	RELEASE_MARKER=$(cat "${PENDING_KERNEL}")
+	set_release "${RELEASE_MARKER}"
 	WORKDIR=${PENDINGDIR}
 
 	rm -f "${PENDING_KERNEL}"
@@ -767,7 +783,8 @@ elif [ "${DO_BASE}" = "-B" ]; then
 		exit 1
 	fi
 
-	RELEASE=$(cat "${PENDING_BASE}")
+	RELEASE_MARKER=$(cat "${PENDING_BASE}")
+	set_release "${RELEASE_MARKER}"
 	WORKDIR=${PENDINGDIR}
 
 	rm -f "${PENDING_BASE}"
@@ -777,7 +794,8 @@ elif [ "${DO_PKGS}" = "-P" ]; then
 		exit 1
 	fi
 
-	RELEASE=$(cat "${PENDING_PKGS}")
+	RELEASE_MARKER=$(cat "${PENDING_PKGS}")
+	set_release "${RELEASE_MARKER}"
 	WORKDIR=${PENDINGDIR}
 
 	if [ -f "${INSECURE_PKGS}" ]; then
@@ -867,10 +885,10 @@ if [ -n "${DO_DEVICE}" ]; then
 	fi
 fi
 
-KERNELSET=kernel-${RELEASE}-${ARCH}${DEVICE}.txz
-PACKAGESSET=packages-${RELEASE}-${ARCH}.tar
-TESTSSET=tests-${RELEASE}-${ARCH}.txz
-BASESET=base-${RELEASE}-${ARCH}.txz
+KERNELSET=kernel-${RELEASE_KERNEL}-${ARCH}${DEVICE}.txz
+PACKAGESSET=packages-${RELEASE_DEFAULT}-${ARCH}.tar
+TESTSSET=tests-${RELEASE_DEFAULT}-${ARCH}.txz
+BASESET=base-${RELEASE_BASE}-${ARCH}.txz
 
 MIRROR="$(mirror_abi)/sets"
 
@@ -890,17 +908,17 @@ fi
 
 if [ -z "${DO_FORCE}" ]; then
 	# disable kernel update if up-to-date
-	if [ "${RELEASE}" = "${INSTALLED_KERNEL}" -a -n "${DO_KERNEL}" ]; then
+	if [ "${RELEASE_KERNEL}" = "${INSTALLED_KERNEL}" -a -n "${DO_KERNEL}" ]; then
 		DO_KERNEL=
 	fi
 
 	# disable base update if up-to-date
-	if [ "${RELEASE}" = "${INSTALLED_BASE}" -a -n "${DO_BASE}" ]; then
+	if [ "${RELEASE_BASE}" = "${INSTALLED_BASE}" -a -n "${DO_BASE}" ]; then
 		DO_BASE=
 	fi
 
 	# disable packages upgrade if up-to-date
-	if [ "${RELEASE}" = "${INSTALLED_PKGS}" -a -n "${DO_PKGS}" ]; then
+	if [ "${RELEASE_DEFAULT}" = "${INSTALLED_PKGS}" -a -n "${DO_PKGS}" ]; then
 		[ -n "${DO_UPGRADE}" ] && DO_PKGS=
 	fi
 
@@ -1097,7 +1115,7 @@ register_pkgs()
 	# We can't recover from this replacement, but
 	# since the manual says we require a reboot
 	# after `-P', it is to be considered a feature.
-	sed -i '' '/'"${URL_KEY}"'/s/".*/"file:\/\/\/var\/cache\/opnsense-update\/.sets.pending\/packages-'"${RELEASE}"'\",/' ${ORIGIN}
+	sed -i '' '/'"${URL_KEY}"'/s/".*/"file:\/\/\/var\/cache\/opnsense-update\/.sets.pending\/packages-'"${RELEASE_DEFAULT}"'\",/' ${ORIGIN}
 
 	if [ -n "${DO_INSECURE}" ]; then
 		# Insecure meant we didn't have any sets signatures,
@@ -1140,12 +1158,12 @@ install_pkgs()
 		${PKG} clean -qya > ${PIPEFILE} 2>&1
 
 		# file is a pseudo-marker we feed from this script only
-		echo "${RELEASE}" > ${VERSIONDIR}/pkgs
+		echo "${RELEASE_DEFAULT}" > ${VERSIONDIR}/pkgs
 	fi
 }
 
 if [ "${DO_PKGS}" = "-p" ]; then
-	if [ "${DO_RELEASE}" = "-R" -a "${RELEASE}" = "unknown" ]; then
+	if [ "${DO_RELEASE}" = "-R" -a "${RELEASE_DEFAULT}" = "unknown" ]; then
 		echo "No known packages set to fetch was specified."
 		exit 1
 	fi
@@ -1191,15 +1209,15 @@ if [ "${DO_PKGS}" = "-p" -a -n "${DO_UPGRADE}" ]; then
 
 	# clean up from a potential previous run
 	rm -rf ${PENDINGDIR}/packages-*
-	mkdir -p ${PENDINGDIR}/packages-${RELEASE}
+	mkdir -p ${PENDINGDIR}/packages-${RELEASE_DEFAULT}
 	${PKG} update -q 2> /dev/null && ${PKG} clean -qya
 
 	# extract packages to avoid unpacking after reboot
-	tar -C${PENDINGDIR}/packages-${RELEASE} -xpf \
+	tar -C${PENDINGDIR}/packages-${RELEASE_DEFAULT} -xpf \
 	    ${WORKDIR}/${PACKAGESSET}
 
 	# add action marker for next run
-	echo ${RELEASE} > "${PENDING_PKGS}"
+	echo ${RELEASE_DEFAULT} > "${PENDING_PKGS}"
 
 	if [ -n "${DO_INSECURE}" ]; then
 		touch "${INSECURE_PKGS}"
@@ -1219,7 +1237,7 @@ if [ "${DO_BASE}" = "-b" -a -n "${DO_UPGRADE}" ]; then
 	mv ${WORKDIR}/${BASESET} ${PENDINGDIR}
 
 	# add action marker for next run
-	echo ${RELEASE} > "${PENDING_BASE}"
+	echo ${RELEASE_DEFAULT} > "${PENDING_BASE}"
 
 	echo " done"
 fi
@@ -1235,7 +1253,7 @@ if [ "${DO_KERNEL}" = "-k" -a -n "${DO_UPGRADE}" ]; then
 	mv ${WORKDIR}/${KERNELSET} ${PENDINGDIR}
 
 	# add action marker for next run
-	echo ${RELEASE} > "${PENDING_KERNEL}"
+	echo ${RELEASE_DEFAULT} > "${PENDING_KERNEL}"
 
 	echo " done"
 fi
