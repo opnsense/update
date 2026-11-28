@@ -307,7 +307,7 @@ if [ "${IDENT}" != "${IDENT#*-}" ]; then
 	DO_DEVICE="-D ${IDENT#*-}"
 fi
 
-while getopts A:a:BbCcD:dEeFfGgiKkLl:Mm:n:OPpQRr:SsTt:UuVvxXYz OPT; do
+while getopts A:a:BbCcD:dEeFfGgIiKkLl:Mm:n:OPpQRr:SsTt:UuVvxXYz OPT; do
 	case ${OPT} in
 	A)
 		DO_MIRRORABI="-A ${OPTARG}"
@@ -353,6 +353,10 @@ while getopts A:a:BbCcD:dEeFfGgiKkLl:Mm:n:OPpQRr:SsTt:UuVvxXYz OPT; do
 		;;
 	g)
 		DO_LOGFILEg="-g"
+		;;
+	I)
+		# XXX shared with -v for now
+		DO_VERSION="-I"
 		;;
 	i)
 		DO_INSECURE="-i"
