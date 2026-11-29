@@ -460,10 +460,10 @@ if [ -n "${*}" ]; then
 	ARG=
 	[ -n "${DO_VERSION}" ] && ARG=${1}
 	case ${ARG} in
-	b*)
+	base)
 		DO_VERSION="-vb"
 		;;
-	k*)
+	kernel)
 		DO_VERSION="-vk"
 		;;
 	*)
