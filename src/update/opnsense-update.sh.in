@@ -503,7 +503,7 @@ set_release()
 	RELEASE_BASE=${1}
 }
 
-if [ "${DO_RELEASE}" = "-R" ]; then
+if [ "${DO_RELEASE}" = "-R" -o "${DO_VERSION}" = "-vp" ]; then
 	read_config UPGRADE_RELEASE
 	if [ -n "${CFG_UPGRADE_RELEASE}" ]; then
 		set_release "${CFG_UPGRADE_RELEASE}"
@@ -514,7 +514,7 @@ if [ "${DO_RELEASE}" = "-R" ]; then
 	else
 		set_release unknown
 	fi
-elif [ -n "${DO_RELEASE}" ]; then
+elif [ -n "${DO_RELEASE}" -a -z "${DO_VERSION}" ]; then
 	set_release "${DO_RELEASE#-r }"
 fi
 
@@ -525,9 +525,8 @@ if [ -n "${DO_VERSION}" ]; then
 	# XXX workaround for -vk being taken on the command line
 	elif [ "${DO_VERSION}" = "-vk" ]; then
 		echo ${RELEASE_KERNEL}
-	# XXX workaround for -vp not being supported
-	elif [ "${DO_VERSION}" = "-vp" ]; then
-		echo unknown
+	elif [ "${DO_VERSION}" = "-vp" -o "${DO_RELEASE}" = "-R" ]; then
+		[ -n "${CFG_UPGRADE_RELEASE}" ] && echo ${RELEASE_DEFAULT}
 	# XXX also implicit through "-I base"
 	elif [ -n "${DO_BASE}" ]; then
 		echo ${INSTALLED_BASE}
@@ -537,7 +536,7 @@ if [ -n "${DO_VERSION}" ]; then
 	# XXX also implicit through "-I packages"
 	elif [ -n "${DO_PKGS}" ]; then
 		echo ${INSTALLED_PKGS}
-	elif [ "${DO_RELEASE}" != "-R" -o -n "${CFG_UPGRADE_RELEASE}" ]; then
+	else
 		echo ${RELEASE_DEFAULT}
 	fi
 	exit 0

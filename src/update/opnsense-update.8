@@ -32,7 +32,7 @@
 .Nd OPNsense update utility
 .Sh SYNOPSIS
 .Nm
-.Op Fl BbCdEeFfIiKkPpqRsuVvz
+.Op Fl BbCdEeFfiKkPpqRsuVz
 .Op Fl A Ar mirror_abi
 .Op Fl a Ar abi_hint
 .Op Fl D Ar device
@@ -47,6 +47,10 @@
 .Op Fl LSTU Op Fl bkp
 .Nm
 .Op Fl GgKMOXx
+.Nm
+.Fl I Brq Fl b | Fl k | Fl p | Ar set_name
+.Nm
+.Fl v Op Fl b | Fl k | Fl p | Fl R | Ar set_name
 .Sh DESCRIPTION
 The
 .Nm
@@ -140,11 +144,17 @@ It is also stored when errors have been encountered.
 This can help with diagnosing update problems, package conflicts
 and package manager bugs.
 .It Fl I
-Print the installed set version in conjunction with
+Print the installed version of the set selected by
 .Sq Fl b ,
-.Sq Fl k
+.Sq Fl k ,
+.Sq Fl p
 or
-.Sq Fl p .
+.Sq Ar set_name .
+The set names are
+.Cm base ,
+.Cm kernel
+and
+.Cm packages .
 .It Fl i
 Ignore the signature verification result.
 Otherwise, the
@@ -244,7 +254,25 @@ is provided.
 .It Fl V
 Set debug mode for shell script output.
 .It Fl v
-Print the latest set version.
+Print the target version.
+With
+.Cm base
+or
+.Cm kernel
+as
+.Sq Ar set_name ,
+print the target version of that set.
+With
+.Cm packages
+or
+.Sq Fl R ,
+print the configured major upgrade release, if available.
+For backwards compatibility,
+.Sq Fl vb ,
+.Sq Fl vk
+and
+.Sq Fl vp
+print the installed version of the selected set.
 .It Fl X
 Return the respective full release URL for the auxiliary set fetch.
 .It Fl x
