@@ -457,14 +457,25 @@ done
 shift $((OPTIND - 1))
 
 if [ -n "${*}" ]; then
+	DO_BASE=
+	DO_KERNEL=
+	DO_PKGS=
+
 	ARG=
 	[ -n "${DO_VERSION}" ] && ARG=${1}
+
 	case ${ARG} in
 	base)
-		DO_VERSION="-vb"
+		DO_VERSION="${DO_VERSION}b"
+		DO_BASE="-b"
 		;;
 	kernel)
-		DO_VERSION="-vk"
+		DO_VERSION="${DO_VERSION}k"
+		DO_KERNEL="-k"
+		;;
+	packages)
+		DO_VERSION="${DO_VERSION}p"
+		DO_PKGS="-p"
 		;;
 	*)
 		echo "Usage: man ${0##*/}" >&2
@@ -514,10 +525,16 @@ if [ -n "${DO_VERSION}" ]; then
 	# XXX workaround for -vk being taken on the command line
 	elif [ "${DO_VERSION}" = "-vk" ]; then
 		echo ${RELEASE_KERNEL}
+	# XXX workaround for -vp not being supported
+	elif [ "${DO_VERSION}" = "-vp" ]; then
+		echo unknown
+	# XXX also implicit through "-I base"
 	elif [ -n "${DO_BASE}" ]; then
 		echo ${INSTALLED_BASE}
+	# XXX also implicit through "-I kernel"
 	elif [ -n "${DO_KERNEL}" ]; then
 		echo ${INSTALLED_KERNEL}
+	# XXX also implicit through "-I packages"
 	elif [ -n "${DO_PKGS}" ]; then
 		echo ${INSTALLED_PKGS}
 	elif [ "${DO_RELEASE}" != "-R" -o -n "${CFG_UPGRADE_RELEASE}" ]; then
