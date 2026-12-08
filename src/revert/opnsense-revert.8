@@ -25,7 +25,7 @@
 .\" OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 .\" SUCH DAMAGE.
 .\"
-.Dd November 25, 2026
+.Dd December 8, 2026
 .Dt OPNSENSE-REVERT 8
 .Os
 .Sh NAME
@@ -33,9 +33,9 @@
 .Nd OPNsense revert utility
 .Sh SYNOPSIS
 .Nm
-.Op Fl ixV
-.Op Fl r Ar release | Fl z
-.Ar package ...
+.Op Fl bikxVz
+.Op Fl r Ar release
+.Op Ar package ...
 .Sh DESCRIPTION
 The
 .Nm
@@ -50,8 +50,12 @@ will be restored to their expected values.
 .Pp
 The options are as follows:
 .Bl -tag -width ".Fl r Ar release" -offset indent
+.It Fl b
+Revert the base set.
 .It Fl i
 Ignore the signature verification result.
+.It Fl k
+Revert the kernel set.
 .It Fl r Ar release
 Select the
 .Ar release

@@ -37,16 +37,24 @@ WORKDIR=${WORKPREFIX}/${$}
 PRODUCT="OPNsense"
 PKG="pkg-static"
 
+DO_BASE=
 DO_INSECURE=
+DO_KERNEL=
 DO_RELEASE=
 DO_SNAPSHOT=
 DO_VERBOSE=
 DO_XINSTALL=
 
-while getopts ir:xVz OPT; do
+while getopts bikr:xVz OPT; do
 	case ${OPT} in
+	b)
+		DO_BASE="-b"
+		;;
 	i)
 		DO_INSECURE="-i"
+		;;
+	k)
+		DO_KERNEL="-k"
 		;;
 	r)
 		DO_RELEASE="-r ${OPTARG}"
@@ -122,6 +130,9 @@ fetch()
 }
 
 for PACKAGE in ${@}; do
+	# use the to-be-reverted base and kernel target
+	[ "${PACKAGE}" = "opnsense-update" ] && DO_RELEASE=
+
 	fetch ${PACKAGE}.pkg
 done
 
@@ -146,5 +157,11 @@ for PACKAGE in ${@}; do
 	${PKG} set -A ${AUTOMATIC} ${PACKAGE}
 	[ "${LOCKED}" = "1" ] && ${PKG} lock -q ${PACKAGE}
 done
+
+if [ -n "${DO_BASE}${DO_KERNEL}" ]; then
+	# XXX pass DO_XINSTALL when properly supported
+	opnsense-update ${DO_BASE} ${DO_KERNEL} -f ${DO_RELEASE} \
+	    ${DO_SNAPSHOT} ${DO_INSECURE} ${DO_VERBOSE}
+fi
 
 rm -rf ${WORKPREFIX}/*
