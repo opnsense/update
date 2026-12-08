@@ -159,9 +159,8 @@ for PACKAGE in ${@}; do
 done
 
 if [ -n "${DO_BASE}${DO_KERNEL}" ]; then
-	# XXX pass DO_XINSTALL when properly supported
 	opnsense-update ${DO_BASE} ${DO_KERNEL} -f ${DO_RELEASE} \
-	    ${DO_SNAPSHOT} ${DO_INSECURE} ${DO_VERBOSE}
+	    ${DO_SNAPSHOT} ${DO_INSECURE} ${DO_VERBOSE} ${DO_XINSTALL}
 fi
 
 rm -rf ${WORKPREFIX}/*
