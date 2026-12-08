@@ -144,7 +144,7 @@ for PACKAGE in ${@}; do
 
 	if [ -z "${DO_LOCKKEEP}" ]; then
 		# ignore active locks and do not let them persist
-		${PKG} unlock ${PACKAGE}
+		${PKG} unlock -q ${PACKAGE}
 	fi
 
 	${PKG} add -f ${WORKDIR}/${PACKAGE}.pkg
