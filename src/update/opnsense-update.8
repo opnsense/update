@@ -177,7 +177,9 @@ and ignored temporarily by
 .It Fl l Ar directory
 Instead of downloading, point to a local directory where sets are located.
 .It Fl M
-Return the full release URL of the selected mirror.
+Return the full release URL of the selected package mirror.
+Unlike set downloads, this uses the configured release ABI
+instead of the built-in release ABI.
 .It Fl m Ar mirror_url
 Change the set fetch and package location to
 .Ar mirror_url .

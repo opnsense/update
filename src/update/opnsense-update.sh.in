@@ -139,6 +139,10 @@ mirror_abi()
 	local DIR=${RELEASE_SERIES}
 	local OPT=${1}
 
+	if [ -n "${DO_MIRROR}" ]; then
+		DIR="\2"
+	fi
+
 	ABI=$(opnsense-verify -a)
 
 	if [ -n "${DO_ABI}" ]; then
@@ -165,8 +169,8 @@ mirror_abi()
 		DIR="snapshots"
 	fi
 
-	# replace the repository suffix with the selected set series
-	MIRROR=$(sed -n 's/'"${URL_KEY}"'\"\(.*\/${ABI}\/\)[^\/]*\/.*/\1'"${DIR}"'/p' ${ORIGIN})
+	# capture the effective release ABI for mirror mode
+	MIRROR=$(sed -n 's/'"${URL_KEY}"'\"\(.*\/${ABI}\/\)\([^\/]*\)\/.*/\1'"${DIR}"'/p' ${ORIGIN})
 	if [ -z "${MIRROR}" ]; then
 		echo "Mirror read failed." >&2
 		exit 1
