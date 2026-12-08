@@ -360,7 +360,6 @@ while getopts A:a:BbCcD:dEeFfGgIiKkLl:Mm:n:OPpQRr:SsTt:UuVvxXYz OPT; do
 		DO_LOGFILEg="-g"
 		;;
 	I)
-		# XXX shared with -v for now
 		DO_VERSION="-I"
 		;;
 	i)
@@ -406,6 +405,7 @@ while getopts A:a:BbCcD:dEeFfGgIiKkLl:Mm:n:OPpQRr:SsTt:UuVvxXYz OPT; do
 		DO_TESTS="-Q"
 		;;
 	R)
+		# XXX merge with -p
 		DO_RELEASE="-R"
 		;;
 	r)
@@ -470,15 +470,12 @@ if [ -n "${*}" ]; then
 
 	case ${ARG} in
 	base)
-		DO_VERSION="${DO_VERSION}b"
 		DO_BASE="-b"
 		;;
 	kernel)
-		DO_VERSION="${DO_VERSION}k"
 		DO_KERNEL="-k"
 		;;
 	packages)
-		DO_VERSION="${DO_VERSION}p"
 		DO_PKGS="-p"
 		;;
 	*)
@@ -516,7 +513,8 @@ set_origin()
 	fi
 }
 
-if [ "${DO_RELEASE}" = "-R" -o "${DO_VERSION}" = "-vp" ]; then
+if [ "${DO_RELEASE}" = "-R" ] ||
+    [ "${DO_VERSION}" = "-v" -a -n "${DO_PKGS}" ]; then
 	read_config UPGRADE_RELEASE
 	if [ -n "${CFG_UPGRADE_RELEASE}" ]; then
 		set_release "${CFG_UPGRADE_RELEASE}"
@@ -531,24 +529,22 @@ elif [ -n "${DO_RELEASE}" -a -z "${DO_VERSION}" ]; then
 	set_release "${DO_RELEASE#-r }"
 fi
 
-if [ -n "${DO_VERSION}" ]; then
-	# XXX workaround for -vb being taken on the command line
-	if [ "${DO_VERSION}" = "-vb" ]; then
-		echo ${RELEASE_BASE}
-	# XXX workaround for -vk being taken on the command line
-	elif [ "${DO_VERSION}" = "-vk" ]; then
-		echo ${RELEASE_KERNEL}
-	elif [ "${DO_VERSION}" = "-vp" -o "${DO_RELEASE}" = "-R" ]; then
-		[ -n "${CFG_UPGRADE_RELEASE}" ] && echo ${RELEASE_DEFAULT}
-	# XXX also implicit through "-I base"
-	elif [ -n "${DO_BASE}" ]; then
+if [ "${DO_VERSION}" = "-I" ]; then
+	if [ -n "${DO_BASE}" ]; then
 		echo ${INSTALLED_BASE}
-	# XXX also implicit through "-I kernel"
 	elif [ -n "${DO_KERNEL}" ]; then
 		echo ${INSTALLED_KERNEL}
-	# XXX also implicit through "-I packages"
 	elif [ -n "${DO_PKGS}" ]; then
 		echo ${INSTALLED_PKGS}
+	fi
+	exit 0
+elif [ "${DO_VERSION}" = "-v" ]; then
+	if [ -n "${DO_BASE}" ]; then
+		echo ${RELEASE_BASE}
+	elif [ -n "${DO_KERNEL}" ]; then
+		echo ${RELEASE_KERNEL}
+	elif [ -n "${DO_PKGS}" -o "${DO_RELEASE}" = "-R" ]; then
+		[ -n "${CFG_UPGRADE_RELEASE}" ] && echo ${RELEASE_DEFAULT}
 	else
 		echo ${RELEASE_DEFAULT}
 	fi
