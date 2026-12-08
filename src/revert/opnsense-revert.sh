@@ -49,7 +49,7 @@ while getopts ilr:xVz OPT; do
 		DO_INSECURE="-i"
 		;;
 	l)
-		LOCKKEEP="-l"
+		DO_LOCKKEEP="-l"
 		;;
 	r)
 		DO_RELEASE="-r ${OPTARG}"
