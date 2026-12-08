@@ -38,18 +38,14 @@ PRODUCT="OPNsense"
 PKG="pkg-static"
 
 DO_INSECURE=
-DO_LOCKKEEP=
 DO_RELEASE=
 DO_VERBOSE=
 DO_XINSTALL=
 
-while getopts ilr:xVz OPT; do
+while getopts ir:xVz OPT; do
 	case ${OPT} in
 	i)
 		DO_INSECURE="-i"
-		;;
-	l)
-		DO_LOCKKEEP="-l"
 		;;
 	r)
 		DO_RELEASE="-r ${OPTARG}"
@@ -131,7 +127,8 @@ done
 export ASSUME_ALWAYS_YES=yes
 
 for PACKAGE in ${@}; do
-	# reset automatic, vital as per package metadata
+	# keep lock, reset automatic, vital as per package metadata
+	LOCKED=$(${PKG} query %k ${PACKAGE})
 	AUTOMATIC="1"
 
 	if [ -n "${COREPKG}" -a "$(echo "${COREDEP}" | grep -c ${PACKAGE})" != "0" ]; then
@@ -142,14 +139,11 @@ for PACKAGE in ${@}; do
 		AUTOMATIC="0"
 	fi
 
-	if [ -z "${DO_LOCKKEEP}" ]; then
-		# ignore active locks and do not let them persist
-		${PKG} unlock -q ${PACKAGE}
-	fi
-
+	[ "${LOCKED}" = "1" ] && ${PKG} unlock -q ${PACKAGE}
 	${PKG} add -f ${WORKDIR}/${PACKAGE}.pkg
 	${PKG} annotate -qM ${PACKAGE} repository ${PRODUCT}
 	${PKG} set -A ${AUTOMATIC} ${PACKAGE}
+	[ "${LOCKED}" = "1" ] && ${PKG} lock -q ${PACKAGE}
 done
 
 rm -rf ${WORKPREFIX}/*

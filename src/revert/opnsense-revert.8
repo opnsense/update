@@ -33,7 +33,7 @@
 .Nd OPNsense revert utility
 .Sh SYNOPSIS
 .Nm
-.Op Fl ilxV
+.Op Fl ixV
 .Op Fl r Ar release | Fl z
 .Ar package ...
 .Sh DESCRIPTION
@@ -52,9 +52,6 @@ The options are as follows:
 .Bl -tag -width ".Fl r Ar release" -offset indent
 .It Fl i
 Ignore the signature verification result.
-.It Fl l
-Honour active locks.
-The default is to strip them and proceed with the revert.
 .It Fl r Ar release
 Select the
 .Ar release
