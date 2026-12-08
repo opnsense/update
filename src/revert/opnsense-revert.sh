@@ -148,7 +148,7 @@ for PACKAGE in ${@}; do
 	fi
 
 	${PKG} add -f ${WORKDIR}/${PACKAGE}.pkg
-	${PKG} annotate -M ${PACKAGE} repository ${PRODUCT}
+	${PKG} annotate -qM ${PACKAGE} repository ${PRODUCT}
 	${PKG} set -A ${AUTOMATIC} ${PACKAGE}
 done
 
