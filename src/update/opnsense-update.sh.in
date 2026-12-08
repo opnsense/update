@@ -56,7 +56,7 @@ RELEASE_BASE=${RELEASE_BASE:-${RELEASE_DEFAULT}}
 # package repo files provided via core
 ORIGIN_AUX="${REPOSDIR}/${PRODUCT}-aux.conf"
 ORIGIN_FBSD="${REPOSDIR}/FreeBSD.conf"
-ORIGIN="${REPOSDIR}/${PRODUCT}.conf"
+ORIGIN_MAIN="${REPOSDIR}/${PRODUCT}.conf"
 
 LOGFILE_UPGRADE="${WORKPREFIX}/.upgrade.log"
 LOGFILE_UPDATE="${WORKPREFIX}/.update.log"
@@ -503,6 +503,15 @@ set_release()
 	RELEASE_BASE=${1}
 }
 
+set_origin()
+{
+	ORIGIN=${1}
+	if [ ! -f ${ORIGIN} ]; then
+		echo "Missing ${ORIGIN}" >&2
+		exit 1
+	fi
+}
+
 if [ "${DO_RELEASE}" = "-R" -o "${DO_VERSION}" = "-vp" ]; then
 	read_config UPGRADE_RELEASE
 	if [ -n "${CFG_UPGRADE_RELEASE}" ]; then
@@ -599,17 +608,14 @@ mod_enablerepo()
 
 if [ -z "${DO_MIRROR}" -a -n "${DO_DEFAULTS}" ]; then
 	# restore defaults before potential replace, but not in mirror mode
-	for FILE in ${ORIGIN} ${ORIGIN_AUX} ${ORIGIN_FBSD}; do
+	for FILE in ${ORIGIN_MAIN} ${ORIGIN_AUX} ${ORIGIN_FBSD}; do
 		if [ -f ${FILE}.sample ]; then
 			cp ${FILE}.sample ${FILE}
 		fi
 	done
 fi
 
-if [ ! -f ${ORIGIN} ]; then
-	echo "Missing ${ORIGIN}" >&2
-	exit 1
-fi
+set_origin ${ORIGIN_MAIN}
 
 if [ -z "${DO_MIRROR}" ]; then
 	if [ -n "${DO_MIRRORURL}" ]; then
@@ -642,11 +648,7 @@ if [ -n "${DO_MIRROR}" ]; then
 	if [ "${DO_MIRROR}" = "-M" ]; then
 		# only print mirror URL
 		if [ -n "${DO_DEFAULTS}" ]; then
-			ORIGIN=${ORIGIN}.sample
-			if [ ! -f ${ORIGIN} ]; then
-				echo "Missing ${ORIGIN}" >&2
-				exit 1
-			fi
+			set_origin ${ORIGIN_MAIN}.sample
 		fi
 		mirror_abi
 	elif [ "${DO_MIRROR}" = "-x" -o "${DO_MIRROR}" = "-Y" ]; then
@@ -657,11 +659,7 @@ if [ -n "${DO_MIRROR}" ]; then
 		# appropriate for the configuration
 		# requiring pre and postprocessing
 		if [ -z "$(mirror_sub)" ]; then
-			ORIGIN=${ORIGIN}.sample
-			if [ ! -f ${ORIGIN} ]; then
-				echo "Missing ${ORIGIN}" >&2
-				exit 1
-			fi
+			set_origin ${ORIGIN_MAIN}.sample
 		fi
 		URL=$(mirror_abi)
 		echo ${URL%/*}/$(opnsense-version -x)
