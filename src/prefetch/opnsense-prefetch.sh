@@ -78,6 +78,7 @@ fi
 
 MIRROR="$(opnsense-update -M)"
 ARCH=$(uname -p)
+RET=0
 
 if [ -n "${DO_ABI}" ]; then
 	MIRROR="${MIRROR%/*}/${DO_ABI#-A }"
@@ -126,6 +127,9 @@ for SET in ${*}; do
 	if [ -z "${DO_INSECURE}" ]; then
 		if ! opnsense-verify "${SETFILE}"; then
 			rm -f ${FILES}
+			RET=1
 		fi
 	fi
 done
+
+exit ${RET}
