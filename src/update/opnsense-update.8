@@ -24,7 +24,7 @@
 .\" OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 .\" SUCH DAMAGE.
 .\"
-.Dd November 28, 2026
+.Dd December 8, 2026
 .Dt OPNSENSE-UPDATE 8
 .Os
 .Sh NAME
@@ -79,20 +79,17 @@ unless otherwise specified.
 The options are as follows:
 .Bl -tag -width ".Fl m Ar mirror_url" -offset indent
 .It Fl A Ar mirror_abi
-Change the set fetch and package release ABI to
+Change the package release ABI to
 .Ar mirror_abi .
 .It Fl a Ar abi_hint
 Change the
 .Ar abi_hint
 from the detected default of the output of
 .Sq opnsense-verify Fl a
-combined with the release ABI as a subdirectory.
+combined with the built-in release ABI as a subdirectory.
 If only a single directory name is given, the OS ABI variable is
 automatically set for it as the parent directory.
-This is similar to
-.Sq Fl A ,
-but it does not affect packages, because it is not written
-to the package configuration.
+The package release ABI is not affected.
 .It Fl B
 Execute single-step base system upgrade after use of
 .Sq Fl u .

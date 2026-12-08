@@ -46,6 +46,7 @@ PKG="pkg-static"
 
 # static replacements during build time
 RELEASE_DEFAULT="%%RELEASE%%"
+RELEASE_SERIES="%%SERIES%%"
 RELEASE_KERNEL="%%KERNEL%%"
 RELEASE_BASE="%%BASE%%"
 
@@ -135,7 +136,7 @@ base_version()
 
 mirror_abi()
 {
-	local DIR="\2"
+	local DIR=${RELEASE_SERIES}
 	local OPT=${1}
 
 	ABI=$(opnsense-verify -a)
@@ -164,9 +165,8 @@ mirror_abi()
 		DIR="snapshots"
 	fi
 
-	# The first part after ABI is our suffix and
-	# we need all of it to find the correct sets.
-	MIRROR=$(sed -n 's/'"${URL_KEY}"'\"\(.*\/${ABI}\/\)\([^\/]*\)\/.*/\1'"${DIR}"'/p' ${ORIGIN})
+	# replace the repository suffix with the selected set series
+	MIRROR=$(sed -n 's/'"${URL_KEY}"'\"\(.*\/${ABI}\/\)[^\/]*\/.*/\1'"${DIR}"'/p' ${ORIGIN})
 	if [ -z "${MIRROR}" ]; then
 		echo "Mirror read failed." >&2
 		exit 1
