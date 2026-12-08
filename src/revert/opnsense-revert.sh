@@ -39,6 +39,7 @@ PKG="pkg-static"
 
 DO_INSECURE=
 DO_RELEASE=
+DO_SNAPSHOT=
 DO_VERBOSE=
 DO_XINSTALL=
 
@@ -54,7 +55,7 @@ while getopts ir:xVz OPT; do
 		DO_VERBOSE="-V"
 		;;
 	z)
-		DO_RELEASE="-z"
+		DO_SNAPSHOT="-z"
 		;;
 	x)
 		DO_XINSTALL="-x"
@@ -82,7 +83,7 @@ done
 MIRROR_CMD="opnsense-update -M ${DO_XINSTALL:+-d -a $(opnsense-version -X)}"
 MIRROR=/latest/Latest
 
-if [ "${DO_RELEASE}" = "-z" ]; then
+if [ -n "${DO_SNAPSHOT}" ]; then
 	# snapshots do not have a MINT structure per release
 	MIRROR="$(${MIRROR_CMD} -z)${MIRROR}"
 elif [ -n "${DO_RELEASE}" ]; then
