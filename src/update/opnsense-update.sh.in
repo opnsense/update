@@ -306,6 +306,7 @@ DO_UNLOCK=
 DO_UPGRADE=
 DO_VERBOSE=
 DO_VERSION=
+DO_XINSTALL=
 
 if [ "${IDENT}" != "${IDENT#*-}" ]; then
 	DO_DEVICE="-D ${IDENT#*-}"
@@ -442,8 +443,7 @@ while getopts A:a:BbCcD:dEeFfGgIiKkLl:Mm:n:OPpQRr:SsTt:UuVvxXYz OPT; do
 		DO_MIRROR="-X"
 		;;
 	x)
-		# XXX reuse this for something nicer
-		DO_MIRROR="-x"
+		DO_XINSTALL="-x"
 		;;
 	Y)
 		DO_MIRROR="-Y"
@@ -655,7 +655,7 @@ if [ -n "${DO_MIRROR}" ]; then
 			set_origin ${ORIGIN_MAIN}.sample
 		fi
 		mirror_abi
-	elif [ "${DO_MIRROR}" = "-x" -o "${DO_MIRROR}" = "-Y" ]; then
+	elif [ "${DO_MIRROR}" = "-Y" ]; then
 		# only print mirror subscription key
 		mirror_sub
 	elif [ "${DO_MIRROR}" = "-X" ]; then
@@ -869,7 +869,7 @@ if [ "${DO_PKGS}" = "-p" -a -z "${DO_UPGRADE}${DO_SIZE}" ]; then
 		opnsense-update ${DO_BASE} ${DO_KERNEL} ${DO_LOCAL} \
 		    ${DO_FORCE} ${DO_RELEASE} ${DO_TYPE} ${DO_DEFAULTS} \
 		    ${DO_MIRRORABI} ${DO_MIRRORDIR} ${DO_MIRRORURL} \
-		    ${DO_ABI} ${DO_VERBOSE} ${DO_CLEAN}
+		    ${DO_ABI} ${DO_VERBOSE} ${DO_CLEAN} ${DO_XINSTALL}
 	fi
 
 	# relaunch for final cleanup now
@@ -908,6 +908,16 @@ if [ -n "${DO_TYPE}" ]; then
 		# set exit code based on transition status
 		[ "${OLD}" != "${NEW}" -o -n "${DO_FORCE}" ]
 	fi
+fi
+
+if [ -n "${DO_XINSTALL}" ]; then
+	if [ "${DO_BASE}" != "-b" -a "${DO_KERNEL}" != "-k" ] ||
+	    [ -n "${DO_PKGS}${DO_TESTS}" ]; then
+		echo "Can only use -x mode with -b or -k." >&2
+		exit 1
+	fi
+	set_origin ${ORIGIN_MAIN}.sample
+	DO_ABI="-a $(opnsense-version -X)"
 fi
 
 DEVICE=
