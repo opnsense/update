@@ -761,13 +761,17 @@ if [ -n "${DO_CHECK}" ]; then
 		exit 1
 	fi
 
-	# -B / -K are setting -f so lead with their checks here
+	# -B / -K / -P are setting -f so lead with their checks here
 	if [ "${DO_BASE}" = "-B" ]; then
 		if [ -f "${PENDING_BASE}" ]; then
 			exit 0
 		fi
 	elif [ "${DO_KERNEL}" = "-K" ]; then
 		if [ -f "${PENDING_KERNEL}" ]; then
+			exit 0
+		fi
+	elif [ "${DO_PKGS}" = "-P" ]; then
+		if [ -f "${PENDING_PKGS}" ]; then
 			exit 0
 		fi
 	elif [ -n "${DO_FORCE}" ]; then
