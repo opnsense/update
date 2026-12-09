@@ -761,22 +761,20 @@ if [ -n "${DO_CHECK}" ]; then
 		exit 1
 	fi
 
-	# -B / -K / -P are setting -f so lead with their checks here
+	# lead with these checks because they imply DO_FORCE
 	if [ "${DO_BASE}" = "-B" ]; then
-		if [ -f "${PENDING_BASE}" ]; then
-			exit 0
-		fi
+		[ -f "${PENDING_BASE}" ]
+		exit ${?}
 	elif [ "${DO_KERNEL}" = "-K" ]; then
-		if [ -f "${PENDING_KERNEL}" ]; then
-			exit 0
-		fi
+		[ -f "${PENDING_KERNEL}" ]
+		exit ${?}
 	elif [ "${DO_PKGS}" = "-P" ]; then
-		if [ -f "${PENDING_PKGS}" ]; then
-			exit 0
-		fi
-	elif [ -n "${DO_FORCE}" ]; then
-		exit 0
+		[ -f "${PENDING_PKGS}" ]
+		exit ${?}
 	fi
+
+	# it means we always want to update
+	[ -n "${DO_FORCE}" ] && exit 0
 
 	# non-upgrade compare operations can be done now when not forced
 	if [ -n "${DO_TYPE}" ]; then
