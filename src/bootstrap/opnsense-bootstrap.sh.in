@@ -126,8 +126,8 @@ amd64|aarch64)
 	;;
 esac
 
-if [ -n "${FREEBSD%"%%"*"%%"}" -a "$(uname -r | colrm 4)" != "${FREEBSD%.*}." ]; then
-	echo "Must be a FreeBSD ${FREEBSD%.*} release." >&2
+if [ -n "${FREEBSD%"%%"*"%%"}" -a "$(uname -r | colrm 4)" != "${FREEBSD%%.*}." ]; then
+	echo "Must be running a FreeBSD ${FREEBSD%%.*} release." >&2
 	exit 1
 fi
 
@@ -225,8 +225,8 @@ fetch -o ${WORKDIR}/${REPOSITORY}.tar.gz "${URL}/${SUBFILE}.tar.gz"
 tar -C ${WORKDIR} -xf ${WORKDIR}/${REPOSITORY}.tar.gz
 
 _FREEBSD=$(make -C ${WORKDIR}/${REPOSITORY}-${SUBDIR} -V CORE_FREEBSD)
-if [ "${FREEBSD%%.*}" != "${_FREEBSD%%.*}" ]; then
-	echo "Incompatible FreeBSD release for bootstrap." >&2
+if [ -n "${FREEBSD%"%%"*"%%"}" -a "${FREEBSD%%.*}" != "${_FREEBSD%%.*}" ]; then
+	echo "Cannot bootstrap a FreeBSD ${_FREEBSD%%.*} release." >&2
 	exit 1
 fi
 
