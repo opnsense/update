@@ -42,10 +42,11 @@ DO_INSECURE=
 DO_QUICK=
 DO_SNAPSHOT=
 DO_TYPE=
+DO_UPGRADE=
 DO_VERBOSE=
 DO_YES=
 
-while getopts A:a:Bbfiqr:R:t:vVyz OPT; do
+while getopts A:a:Bbfiqr:R:t:uvVyz OPT; do
 	case ${OPT} in
 	A)
 		ACCOUNT="${OPTARG}"
@@ -73,6 +74,9 @@ while getopts A:a:Bbfiqr:R:t:vVyz OPT; do
 		;;
 	t)
 		DO_TYPE="-t ${OPTARG}"
+		;;
+	u)
+		DO_UPGRADE="-${OPT}"
 		;;
 	V)
 		DO_VERBOSE="-V"
@@ -105,7 +109,7 @@ if [ -n "${DO_VERBOSE}" ]; then
 	set -x
 fi
 
-if [ -z "${RELEASE%"%%"*"%%"}" ]; then
+if [ -z "${RELEASE%"%%"*"%%"}${DO_UPGRADE}" ]; then
 	echo "Must specify an OPNsense release." >&2
 	exit 1
 fi
@@ -133,12 +137,23 @@ elif [ "${_FREEBSD%%.*}" != "${FREEBSD%%.*}" ]; then
 	exit 1
 fi
 
+OPERATION=deleted
+
+if [ -n "${DO_UPGRADE}" ]; then
+	RELEASE=$(opnsense-update -vR)
+        if [ -z "${RELEASE}" ]; then
+		echo "No major upgrade available yet." >&2
+		exit 1
+	fi
+	OPERATION=reinstalled
+fi
+
 if [ -n "${DO_BARE}" ]; then
 	echo "The selected bare mode will only bootstrap the package repository."
 	echo
 elif [ -z "${DO_QUICK}" ]; then
 	echo "This utility will attempt to turn this installation into the latest"
-	echo "OPNsense ${RELEASE} release.  All packages will be deleted, the base"
+	echo "OPNsense ${RELEASE} release.  All packages will be ${OPERATION}, the base"
 	echo "system and kernel will be replaced, and if all went well the system"
 	echo "will automatically reboot."
 	echo
@@ -192,10 +207,8 @@ if [ -n "${DO_QUICK}" ]; then
 		rm -rf /conf/*
 	fi
 
-	exec opnsense-update ${DO_INSECURE} ${DO_VERBOSE} ${DO_TYPE} -bkpf
+	exec opnsense-update ${DO_INSECURE} ${DO_TYPE} -bkpf
 fi
-
-rm -rf /usr/local/etc/pkg
 
 rm -rf "${WORKDIR:?}"/*
 mkdir -p ${WORKDIR}
@@ -230,9 +243,9 @@ if [ "${FREEBSD%%.*}" != "${_FREEBSD%%.*}" ]; then
 	exit 1
 fi
 
-if [ -z "${DO_BARE}" ]; then
+if [ -z "${DO_BARE}${DO_UPGRADE}" ]; then
 	if pkg -N; then
-		pkg unlock -ya
+		pkg unlock -a
 		if [ -n "$(pkg query %n FreeBSD-set-base)" ]; then
 			pkg unregister -fg 'FreeBSD-*'
 		fi
@@ -241,9 +254,24 @@ if [ -z "${DO_BARE}" ]; then
 	rm -rf /var/db/pkg/*
 fi
 
+if [ -n "${DO_UPGRADE}" ]; then
+	/usr/local/etc/rc.syshook upgrade
+else
+	rm -rf /usr/local/etc/pkg
+fi
+
 make -C ${WORKDIR}/${REPOSITORY}-${SUBDIR} bootstrap DESTDIR= CORE_ABI="${DO_ABI#"-a "}"
 
-if [ "${DO_BARE}" = "-B" ]; then
+if [ -n "${DO_UPGRADE}" ]; then
+	# beyond this point verify everything
+	unset SSL_NO_VERIFY_PEER
+
+	pkg unlock -a
+	opnsense-update -pkbf ${DO_TYPE}
+	echo "${RELEASE}" > /usr/local/opnsense/version/pkgs
+
+	reboot
+elif [ "${DO_BARE}" = "-B" ]; then
 	for FILE in $(find -s ${REPOSDIR} -type f -name "*.conf"); do
 		mv ${FILE} ${FILE}.sample
 	done
@@ -265,6 +293,6 @@ elif [ -z "${DO_BARE}" ]; then
 	# beyond this point verify everything
 	unset SSL_NO_VERIFY_PEER
 
-	opnsense-update ${DO_VERBOSE} -bkf
+	opnsense-update -bkf
 	reboot
 fi
