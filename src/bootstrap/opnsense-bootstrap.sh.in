@@ -40,6 +40,7 @@ DO_BARE=
 DO_FACTORY=
 DO_INSECURE=
 DO_QUICK=
+DO_SNAPSHOT=
 DO_TYPE=
 DO_VERBOSE=
 DO_YES=
@@ -52,11 +53,8 @@ while getopts A:a:Bbfiqr:R:t:vVyz OPT; do
 	a)
 		DO_ABI="-a ${OPTARG}"
 		;;
-	B)
-		DO_BARE="-B"
-		;;
-	b)
-		DO_BARE="-b"
+	B|b)
+		DO_BARE="-${OPT}"
 		;;
 	f)
 		DO_FACTORY="-f"
