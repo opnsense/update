@@ -43,6 +43,12 @@ The usage is simple, starting with a FreeBSD 15.1-RELEASE image:
 
 After successful reboot, OPNsense should be up and running.  :)
 
+Bootstrap also supports the following optional modes:
+
+* Bare bootstrap modes that only restore respository information (-b or -B)
+* An upgrade mode that allows moving from EoL to EoL release (-u)
+* A quick mode that does an in-place reinstall (-q)
+
 The utility was first introduced in November 2015.
 
 opnsense-sign, opnsense-verify
