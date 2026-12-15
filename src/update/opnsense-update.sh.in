@@ -1124,6 +1124,7 @@ install_base()
 	fi
 
 	if ! tar -C / -xpf ${WORKDIR}/${BASESET} \
+	    --safe-writes --clear-nochange-fflags \
 	    --exclude="^.abi_hint" \
 	    --exclude="^.cshrc" \
 	    --exclude="^.profile" \
