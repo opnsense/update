@@ -212,6 +212,7 @@ SUBDIR="stable-${RELEASE}"
 if [ -n "${DO_SNAPSHOT}" ]; then
 	SUBDIR="master"
 	SUBFILE="master"
+	FREEBSD="*"
 fi
 
 if [ -z "${DO_ABI}" ]; then
@@ -222,6 +223,12 @@ eval URL="${URL}"
 
 fetch -o ${WORKDIR}/${REPOSITORY}.tar.gz "${URL}/${SUBFILE}.tar.gz"
 tar -C ${WORKDIR} -xf ${WORKDIR}/${REPOSITORY}.tar.gz
+
+_FREEBSD=$(make -C ${WORKDIR}/${REPOSITORY}-${SUBDIR} -V CORE_FREEBSD)
+if [ "${FREEBSD%%.*}" != "${_FREEBSD%%.*}" ]; then
+	echo "Incompatible FreeBSD release for bootstrap." >&2
+	exit 1
+fi
 
 if [ -z "${DO_BARE}" ]; then
 	if pkg -N; then
