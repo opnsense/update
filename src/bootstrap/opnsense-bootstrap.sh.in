@@ -150,7 +150,7 @@ OPERATION=deleted
 
 if [ -n "${DO_UPGRADE}" ]; then
 	RELEASE=$(opnsense-update -vR)
-        if [ -z "${RELEASE}" ]; then
+	if [ -z "${RELEASE}" ]; then
 		echo "No major upgrade available yet." >&2
 		exit 1
 	fi
@@ -181,7 +181,7 @@ if [ -z "${DO_YES}" ]; then
 	esac
 fi
 
-if [ -n "${DO_FACTORY}" ]; then
+if [ -n "${DO_FACTORY}" -a -z "${DO_UPGRADE}" ]; then
 	if [ -z "${DO_YES}" ]; then
 		printf %s "Factory reset mode selected, are you sure? [y/N]: "
 

@@ -45,7 +45,7 @@ After successful reboot, OPNsense should be up and running.  :)
 
 Bootstrap also supports the following optional modes:
 
-* Bare bootstrap modes that only restore respository information (-b or -B)
+* Bare bootstrap modes that only restore repository information (-b or -B)
 * An upgrade mode that allows moving from EoL to EoL release (-u)
 * A quick mode that does an in-place reinstall (-q)
 
