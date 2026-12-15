@@ -124,22 +124,24 @@ amd64|aarch64)
 	;;
 esac
 
-if [ -n "${FREEBSD%"%%"*"%%"}" -a "$(uname -r | colrm 4)" != "${FREEBSD%%.*}." ]; then
+_FREEBSD=$(uname -r)
+_FREEBSD=${_FREEBSD%%-*}
+if [ -z "${FREEBSD%"%%"*"%%"}" ]; then
+	FREEBSD=${_FREEBSD}
+elif [ "${_FREEBSD%%.*}" != "${FREEBSD%%.*}" ]; then
 	echo "Must be running a FreeBSD ${FREEBSD%%.*} release." >&2
 	exit 1
 fi
 
-if [ -z "${DO_QUICK}" ]; then
+if [ -n "${DO_BARE}" ]; then
+	echo "The selected bare mode will only bootstrap the package repository."
+	echo
+elif [ -z "${DO_QUICK}" ]; then
 	echo "This utility will attempt to turn this installation into the latest"
 	echo "OPNsense ${RELEASE} release.  All packages will be deleted, the base"
 	echo "system and kernel will be replaced, and if all went well the system"
 	echo "will automatically reboot."
 	echo
-
-	if [ -n "${DO_BARE}" ]; then
-		echo "The selected bare mode will only bootstrap the package repository."
-		echo
-	fi
 fi
 
 if [ -z "${DO_YES}" ]; then
@@ -223,7 +225,7 @@ fetch -o ${WORKDIR}/${REPOSITORY}.tar.gz "${URL}/${SUBFILE}.tar.gz"
 tar -C ${WORKDIR} -xf ${WORKDIR}/${REPOSITORY}.tar.gz
 
 _FREEBSD=$(make -C ${WORKDIR}/${REPOSITORY}-${SUBDIR} -V CORE_FREEBSD)
-if [ -n "${FREEBSD%"%%"*"%%"}" -a "${FREEBSD%%.*}" != "${_FREEBSD%%.*}" ]; then
+if [ "${FREEBSD%%.*}" != "${_FREEBSD%%.*}" ]; then
 	echo "Cannot bootstrap a FreeBSD ${_FREEBSD%%.*} release." >&2
 	exit 1
 fi
