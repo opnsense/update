@@ -24,7 +24,7 @@
 .\" OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 .\" SUCH DAMAGE.
 .\"
-.Dd May 7, 2026
+.Dd December 15, 2026
 .Dt OPNSENSE-BOOTSTRAP 8
 .Os
 .Sh NAME
@@ -32,7 +32,8 @@
 .Nd OPNsense bootstrap utility
 .Sh SYNOPSIS
 .Nm
-.Op Fl BbfiqVvyz
+.Op Fl fiVvyz
+.Op Fl B | Fl b | Fl q | Fl u
 .Op Fl A Ar account
 .Op Fl a Ar abi
 .Op Fl R Ar repository
@@ -46,6 +47,7 @@ available version of OPNsense.
 It can be used to repair a broken system or transform a matching
 .Fx
 installation.
+The optional bare, quick and upgrade modes are mutually exclusive.
 .Pp
 The options are as follows:
 .Bl -tag -width ".Fl r Ar release" -offset indent
@@ -70,7 +72,7 @@ bootstrapping.
 This is necessary when no remote binary packages are available on the
 source operating system.
 .It Fl q
-Quick mode does an inplace installation without a bootstrap.
+Quick mode does an in-place installation without a bootstrap.
 .It Fl R Ar repository
 The GitHub repository to use for bootstrapping.
 Defaults to
@@ -82,6 +84,13 @@ Select the release package
 .Ar type
 to be bootstrapped from the repository.
 If not specified the default value of the repository is used.
+.It Fl u
+Perform an in-place major upgrade to the release advertised by
+.Xr opnsense-update 8 .
+The existing package database and configuration are retained.
+The
+.Fl r
+option is ignored in this mode.
 .It Fl V
 Set debug mode for shell script output.
 .It Fl v

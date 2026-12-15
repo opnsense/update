@@ -100,6 +100,15 @@ done
 
 shift $((OPTIND - 1))
 
+case "${DO_BARE}${DO_QUICK}${DO_UPGRADE}" in
+""|-B|-b|-q|-u)
+	;;
+*)
+	echo "Usage: man ${0##*/}" >&2
+	exit 1
+	;;
+esac
+
 if [ "$(id -u)" != "0" ]; then
 	echo "Must be root." >&2
 	exit 1
