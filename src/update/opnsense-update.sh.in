@@ -136,12 +136,8 @@ base_version()
 
 mirror_abi()
 {
-	local DIR=${RELEASE_SERIES}
+	local DIR="\2"
 	local OPT=${1}
-
-	if [ -n "${DO_MIRROR}" ]; then
-		DIR="\2"
-	fi
 
 	ABI=$(opnsense-verify -a)
 
@@ -174,6 +170,11 @@ mirror_abi()
 	if [ -z "${MIRROR}" ]; then
 		echo "Mirror read failed." >&2
 		exit 1
+	fi
+
+	if [ -z "${DO_MIRROR}${DO_ABI}${DO_SNAPSHOT}" -a \
+	    "${MIRROR##*/}" = "snapshots" ]; then
+		MIRROR="${MIRROR%/*}/${RELEASE_SERIES}"
 	fi
 
 	if [ "${OPT}" != "raw" ]; then
