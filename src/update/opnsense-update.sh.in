@@ -1335,7 +1335,8 @@ if [ -n "${DO_BASE}" -a -z "${DO_UPGRADE}" ]; then
 	rm -rf ${PENDING_BASE} ${PENDINGDIR}/base-*
 fi
 
-if [ "${INSTALLED_BASE}" = "${INSTALLED_BASE#${RELEASE_SERIES}}" ]; then
+BASE_SERIES=$(echo "${RELEASE_BASE}" | cut -d . -f 1,2)
+if [ "${INSTALLED_BASE}" = "${INSTALLED_BASE#${BASE_SERIES}}" ]; then
 	: # suppress implicit cleanup across release series
 elif [ "${DO_BASE}" = "-b" -a -z "${DO_RELEASE}${DO_UPGRADE}" ]; then
 	# only remove the obsolete files on untampered stable updates
