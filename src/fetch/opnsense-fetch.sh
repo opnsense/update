@@ -59,6 +59,11 @@ PRINT_PID=${!}
 fetch "${@}" > /dev/null 2> "${ERRFILE}" &
 FETCH_PID=${!}
 
+trap 'kill ${PRINT_PID} ${FETCH_PID} || true
+	wait ${PRINT_PID} ${FETCH_PID} || true
+	rm -f ${ERRFILE}
+	exit 1' HUP INT TERM
+
 wait ${FETCH_PID} || EXIT=${?}
 kill ${PRINT_PID} || true
 wait ${PRINT_PID} || true
