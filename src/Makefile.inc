@@ -12,6 +12,7 @@ FREEBSDBIN=		/bin/freebsd-version
 # always be a test kernel issued or locked below current
 # for driver reasons.
 _UPDATE_RELEASE!=	${VERSIONBIN} -v base
+_UPDATE_SERIES!=	${VERSIONBIN} -a
 .endif
 
 .if exists(${FREEBSDBIN})
@@ -21,8 +22,7 @@ _UPDATE_FREEBSD!=	${FREEBSDBIN} -u
 UPDATE_FREEBSD?=	${_UPDATE_FREEBSD}
 UPDATE_RELEASE?=	${_UPDATE_RELEASE}
 
-_UPDATE_SERIES=		${UPDATE_RELEASE:S/./ /g}
-UPDATE_SERIES?=		${_UPDATE_SERIES:[1]}.${_UPDATE_SERIES:[2]}
+UPDATE_SERIES?=		${_UPDATE_SERIES}
 
 BOOTSTRAP_RELEASE?=	${UPDATE_SERIES}
 BOOTSTRAP_FREEBSD?=	${UPDATE_FREEBSD:S/-/ /g:[1]}
